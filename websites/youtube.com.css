@@ -37,8 +37,8 @@ ytd-guide-signin-promo-renderer {
   height: 98vh !important;
 }
 
-tp-yt-app-drawer > #contentContainer,
-#guide-content,
+#guide[persistent] > #contentContainer,
+#guide[persistent] #guide-content,
 ytd-mini-guide-renderer,
 ytd-mini-guide-entry-renderer {
   background-color: #00000000 !important;
@@ -55,23 +55,12 @@ ytd-mini-guide-entry-renderer {
 }
 
 /* yt-Toggle side guide $ Completely remove the side guide */
-ytd-mini-guide-renderer,
-[theater=""] #contentContainer::after {
-  display: none !important;
-}
-tp-yt-app-drawer > #contentContainer:not([opened=""]),
-#contentContainer:not([opened=""]) #guide-content,
-ytd-mini-guide-renderer,
-ytd-mini-guide-entry-renderer {
-  background-color: var(--yt-spec-text-primary-inverse) !important;
-  background: var(--yt-spec-text-primary-inverse) !important;
-}
-#content:not(:has(#contentContainer[opened=""])) #page-manager {
-  margin-left: 0 !important;
+ytd-app {
+  --ytd-mini-guide-width: 0px !important;
 }
 
-ytd-app:not([guide-persistent-and-visible=""]) tp-yt-app-drawer > #contentContainer {
-  background-color: var(--yt-spec-text-primary-inverse) !important;
+ytd-app > #content > ytd-mini-guide-renderer {
+  display: none !important;
 }
 
 ytd-alert-with-button-renderer {
@@ -80,8 +69,8 @@ ytd-alert-with-button-renderer {
 }
 
 /* yt-clean side guide $ Remove YouTube Studio, Sports, Settings and the gfooter from the guide */
-ytd-guide-section-renderer:has([title="YouTube Studio"], [title="Sport"], [title="Settings"]),
-ytd-guide-renderer #footer {
+#guide ytd-guide-entry-renderer:has(> #endpoint:is([title="YouTube Studio"], [title="Sport"], [title="Sports"], [title="Settings"])),
+#guide ytd-guide-renderer #footer {
   display: none !important;
 }
 
@@ -91,55 +80,33 @@ ytd-guide-collapsible-section-entry-renderer {
 }
 
 /* yt-mini guide $ A minimal guide with an icon only sidebar similar to the tablet view but more entries */
-body:not(:has([mini-guide-visible=""])) {
-  #endpoint.ytd-guide-entry-renderer yt-formatted-string,
-  h3.ytd-guide-section-renderer,
-  #newness-dot,
-  tp-yt-paper-item:not(:hover) yt-icon.guide-entry-badge {
-    display: none !important;
-  }
+ytd-app[guide-persistent-and-visible] {
+  --app-drawer-width: 80px !important;
+  --ytd-persistent-guide-width: var(--app-drawer-width) !important;
 
-  #endpoint.ytd-guide-entry-renderer,
-  ytd-guide-entry-renderer,
-  ytd-guide-collapsible-section-entry-renderer,
-  .ytd-guide-section-renderer,
-  ytd-guide-section-renderer,
-  ytd-guide-renderer > #sections,
-  ytd-guide-renderer,
-  #guide-inner-content,
-  #guide-content,
-  #guide-wrapper,
-  tp-yt-app-drawer,
-  #tabsContent,
-  yt-tab-group-shape,
-  yt-tab-group-shape > [role="tablist"] {
-    width: fit-content !important;
-  }
+  #guide {
+    #endpoint.ytd-guide-entry-renderer .title {
+      position: absolute !important;
+      inline-size: 1px !important;
+      block-size: 1px !important;
+      overflow: hidden !important;
+      clip-path: inset(50%) !important;
+    }
 
-  tp-yt-paper-item {
-    padding: 2px 10px !important;
-  }
+    #endpoint.ytd-guide-entry-renderer :is(.arrow-icon, .guide-entry-count, .guide-entry-badge, #newness-dot),
+    h3.ytd-guide-section-renderer,
+    ytd-guide-renderer #footer {
+      display: none !important;
+    }
 
-  yt-icon.ytd-guide-entry-renderer,
-  yt-img-shadow.ytd-guide-entry-renderer {
-    margin: 0 !important;
-  }
+    #endpoint.ytd-guide-entry-renderer > tp-yt-paper-item {
+      justify-content: center !important;
+      padding-inline: 0 !important;
+    }
 
-  tp-yt-paper-tabs {
-    margin: auto 0 !important;
-  }
-  #page-manager {
-    margin-left: 80px !important;
-  }
-
-  #tabsContainer.tp-yt-paper-tabs {
-    display: flex;
-    justify-content: center;
-    justify-items: center;
-  }
-
-  ytd-app:not([guide-persistent-and-visible=""]) tp-yt-app-drawer > #contentContainer {
-    background: transparent !important;
+    #endpoint.ytd-guide-entry-renderer :is(.guide-icon, yt-img-shadow) {
+      margin-inline: 0 !important;
+    }
   }
 }
 
@@ -422,22 +389,40 @@ ytd-two-column-browse-results-renderer:has(.ytd-playlist-video-renderer) {
 }
 
 /* yt-fix new feed layout $ Revert the new ugly feed layout that barely fits 3 columns of videos */
-ytd-rich-item-renderer[rendered-from-rich-grid] {
-  @media only screen and (min-width: 1400px) {
-    --ytd-rich-grid-items-per-row: 4 !important;
+@media (min-width: 1400px) {
+  ytd-browse[page-subtype="home"] #primary > ytd-rich-grid-renderer > #contents {
+    --zen-youtube-home-columns: 4 !important;
+    display: grid !important;
+    grid-template-columns: repeat(var(--zen-youtube-home-columns), minmax(0, 1fr)) !important;
+    column-gap: var(--ytd-rich-grid-item-margin, 16px) !important;
 
-    @media only screen and (min-width: 1700px) {
-      --ytd-rich-grid-items-per-row: 5 !important;
+    @media (min-width: 1700px) {
+      --zen-youtube-home-columns: 5 !important;
+    }
 
-      @media only screen and (min-width: 2180px) {
-        --ytd-rich-grid-items-per-row: 6 !important;
-      }
+    @media (min-width: 2180px) {
+      --zen-youtube-home-columns: 6 !important;
+    }
+
+    /* @ Older feeds wrap items in row elements. */
+    & > ytd-rich-grid-row,
+    & > ytd-rich-grid-row > #contents {
+      display: contents !important;
+    }
+
+    & > ytd-rich-item-renderer,
+    & > ytd-rich-grid-row > #contents > ytd-rich-item-renderer {
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      margin-inline: 0 !important;
+    }
+
+    & > :not(ytd-rich-item-renderer, ytd-rich-grid-row),
+    & > ytd-rich-grid-row > #contents > :not(ytd-rich-item-renderer) {
+      grid-column: 1 / -1 !important;
     }
   }
-}
-
-ytd-rich-item-renderer[is-in-first-column=""] {
-  margin-left: calc(var(--ytd-rich-grid-item-margin) / 2) !important;
 }
 
 /* yt-Immersive search $ Smooth blur and zoom effect for searhbar */
