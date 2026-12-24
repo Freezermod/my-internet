@@ -126,9 +126,46 @@ ytd-two-column-browse-results-renderer[page-subtype="playlist"] {
   }
 }
 
-.ytSearchboxComponentSearchButton {
-  background-color: var(--yt-spec-text-primary-inverse) !important;
-  color: var(--yt-live-chat-text-input-field-placeholder-color) !important;
+#masthead yt-searchbox {
+  --zen-search-surface: var(--yt-spec-badge-chip-background, rgb(0 0 0 / 5%));
+}
+
+html[dark] #masthead yt-searchbox {
+  --zen-search-surface: var(--yt-spec-badge-chip-background, rgb(255 255 255 / 10%));
+}
+
+:where(#masthead) :is(.ytSearchboxComponentInputBox, .ytSearchboxComponentSearchButton) {
+  background-color: var(--zen-search-surface) !important;
+}
+
+:where(#masthead) .ytSearchboxComponentInputBox:not(:focus-within) {
+  box-shadow: none !important;
+}
+
+/* yt-Header scroll fade $ Fade the feed or video page into the transparent background beneath the header */
+@media screen {
+  @supports (animation-timeline: view(block 0px)) {
+    #page-manager:has(> ytd-browse[page-subtype="home"]:not([hidden]), > ytd-watch-flexy:not([hidden], [fullscreen])) {
+      --zen-header-height: var(--ytd-toolbar-height, 56px);
+      /* Subtract only the header strip from the otherwise opaque page. */
+      mask-image: linear-gradient(black, black), linear-gradient(to bottom, black, rgb(0 0 0 / 84%) 45%, rgb(0 0 0 / 28%) 75%, transparent) !important;
+      mask-size: 100% 100%, 100% var(--zen-header-height) !important;
+      mask-composite: subtract !important;
+      mask-repeat: no-repeat !important;
+      animation: yt-header-mask-position auto linear both !important;
+      animation-timeline: view(block 0px) !important;
+    }
+  }
+}
+
+/* @ The view timeline starts when the page top reaches the viewport bottom and ends when the page bottom reaches the viewport top. */
+@keyframes yt-header-mask-position {
+  from {
+    mask-position: 0 0, 0 -100dvh;
+  }
+  to {
+    mask-position: 0 0, 0 calc(100% + var(--zen-header-height));
+  }
 }
 
 /* yt-no voice search */
