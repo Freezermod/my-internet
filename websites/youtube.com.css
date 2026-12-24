@@ -181,21 +181,44 @@ html[dark] #masthead yt-searchbox {
 /* yt-Header scroll fade $ Fade the feed or video page into the transparent background beneath the header */
 @media screen {
   ytd-app > #content:has(> #page-manager > ytd-browse[page-subtype="home"]:not([hidden]), > #page-manager > ytd-watch-flexy:not([hidden], [fullscreen])) {
-    &::before {
-      content: "" !important;
-      position: fixed !important;
-      inset: 0 8px auto !important;
-      height: var(--ytd-toolbar-height, 56px) !important;
-      border-radius: 999px !important;
-      /* Keep the blur behind YouTube's masthead controls (z-index 2020). */
-      z-index: 2019 !important;
-      pointer-events: none !important;
-      backdrop-filter: blur(20px) !important;
+    & > #page-manager {
+      /* Limit the backdrop sampled by the header to this page's content. */
+      will-change: opacity !important;
+
+      &::after {
+        content: "" !important;
+        position: fixed !important;
+        inset: 0 0 auto !important;
+        height: var(--ytd-toolbar-height, 56px) !important;
+        z-index: 2019 !important;
+        pointer-events: none !important;
+        backdrop-filter: blur(8px) !important;
+        mask-image: linear-gradient(to bottom, black 50%, transparent) !important;
+      }
+
+      @supports (animation-timeline: view()) and (animation-range: exit-crossing 50% exit-crossing calc(50% + 56px)) {
+        :is(.ytLockupMetadataViewModelTitle, .ytContentMetadataViewModelMetadataRow, ytd-watch-metadata h1, yt-formatted-string#owner-sub-count, ytd-channel-name, #author-text.ytd-comment-view-model) {
+          /* Keep the last visible edge of a title soft as it leaves the viewport. */
+          animation: yt-header-text-blur auto linear forwards !important;
+          animation-timeline: view(block var(--ytd-toolbar-height, 56px) 0px) !important;
+          animation-range: exit-crossing 50% exit-crossing calc(50% + var(--ytd-toolbar-height, 56px)) !important;
+        }
+      }
     }
 
     #masthead #background.ytd-masthead {
+      background: transparent !important;
       backdrop-filter: none !important;
     }
+  }
+}
+
+@keyframes yt-header-text-blur {
+  from {
+    filter: blur(0);
+  }
+  to {
+    filter: blur(6px);
   }
 }
 
