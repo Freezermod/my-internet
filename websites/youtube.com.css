@@ -192,8 +192,7 @@ html[dark] #masthead yt-searchbox {
         height: var(--ytd-toolbar-height, 56px) !important;
         z-index: 2019 !important;
         pointer-events: none !important;
-        /* Strengthen the alpha of blurred page pixels. Empty space keeps zero alpha. */
-        backdrop-filter: blur(8px) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='ink' color-interpolation-filters='sRGB'%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='5'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#ink") !important;
+        backdrop-filter: blur(12px) !important;
       }
     }
 
