@@ -192,16 +192,34 @@ html[dark] #masthead yt-searchbox {
         height: var(--ytd-toolbar-height, 56px) !important;
         z-index: 2019 !important;
         pointer-events: none !important;
-        backdrop-filter: blur(8px) !important;
-        mask-image: linear-gradient(to bottom, black 50%, transparent) !important;
+        backdrop-filter: blur(12px) !important;
+        mask-image: linear-gradient(to bottom, black calc(100% - 8px), transparent) !important;
       }
 
-      @supports (animation-timeline: view()) and (animation-range: exit-crossing 50% exit-crossing calc(50% + 56px)) {
-        :is(.ytLockupMetadataViewModelTitle, .ytContentMetadataViewModelMetadataRow, ytd-watch-metadata h1, yt-formatted-string#owner-sub-count, ytd-channel-name, #author-text.ytd-comment-view-model) {
-          /* Keep the last visible edge of a title soft as it leaves the viewport. */
+      @supports (animation-timeline: view()) and (animation-range: exit-crossing 50% exit-crossing calc(50% + 8px)) {
+        /* Clip the feed without making it the scroll source for its card titles. */
+        & > ytd-browse[page-subtype="home"]:not([hidden]) {
+          overflow: clip !important;
+        }
+
+        :is(
+          .ytLockupMetadataViewModelTitle, .ytContentMetadataViewModelMetadataRow,
+          ytd-rich-grid-media #video-title, ytd-compact-video-renderer #video-title,
+          ytd-video-meta-block #metadata-line, ytd-channel-name,
+          ytd-watch-metadata h1, #owner-sub-count, ytd-watch-info-text,
+          ytd-watch-metadata button, ytd-text-inline-expander #snippet,
+          ytd-comments-header-renderer #title, ytd-comment-view-model #header-author,
+          ytd-comment-view-model #content-text, ytd-comment-engagement-bar
+        ) {
+          /* Filter the foreground itself so glyphs do not show through their blurred copy. */
           animation: yt-header-text-blur auto linear forwards !important;
           animation-timeline: view(block var(--ytd-toolbar-height, 56px) 0px) !important;
-          animation-range: exit-crossing 50% exit-crossing calc(50% + var(--ytd-toolbar-height, 56px)) !important;
+          animation-range: exit-crossing 50% exit-crossing calc(50% + 8px) !important;
+        }
+
+        /* An expanded comment can span the viewport. Wait for its last line. */
+        ytd-comment-view-model #content-text {
+          animation-range: exit-crossing 100% exit-crossing calc(100% + 8px) !important;
         }
       }
     }
@@ -218,7 +236,7 @@ html[dark] #masthead yt-searchbox {
     filter: blur(0);
   }
   to {
-    filter: blur(6px);
+    filter: blur(9px);
   }
 }
 
