@@ -138,6 +138,11 @@ html[dark] #masthead yt-searchbox {
   background-color: var(--zen-search-surface) !important;
 }
 
+#masthead .ytSearchboxComponentInputBox:not(:focus-within),
+#masthead .ytSearchboxComponentSearchButton:not(:focus-visible) {
+  border-color: transparent !important;
+}
+
 :where(#masthead) .ytSearchboxComponentInputBox:not(:focus-within) {
   box-shadow: none !important;
 }
@@ -147,24 +152,24 @@ html[dark] #masthead yt-searchbox {
   @supports (animation-timeline: view(block 0px)) {
     #page-manager:has(> ytd-browse[page-subtype="home"]:not([hidden]), > ytd-watch-flexy:not([hidden], [fullscreen])) {
       --zen-header-height: var(--ytd-toolbar-height, 56px);
-      /* Subtract only the header strip from the otherwise opaque page. */
-      mask-image: linear-gradient(black, black), linear-gradient(to bottom, black, rgb(0 0 0 / 84%) 45%, rgb(0 0 0 / 28%) 75%, transparent) !important;
-      mask-size: 100% 100%, 100% var(--zen-header-height) !important;
+      /* Keep everything above the fade masked, including during a fast scroll back up. */
+      mask-image: linear-gradient(black, black), linear-gradient(to bottom, black calc(100% - 12px), rgb(0 0 0 / 85%) calc(100% - 9px), rgb(0 0 0 / 15%) calc(100% - 3px), transparent) !important;
+      mask-position: left top, left -100dvh !important;
       mask-composite: subtract !important;
       mask-repeat: no-repeat !important;
-      animation: yt-header-mask-position auto linear both !important;
+      animation: yt-header-mask-depth auto linear both !important;
       animation-timeline: view(block 0px) !important;
     }
   }
 }
 
 /* @ The view timeline starts when the page top reaches the viewport bottom and ends when the page bottom reaches the viewport top. */
-@keyframes yt-header-mask-position {
+@keyframes yt-header-mask-depth {
   from {
-    mask-position: 0 0, 0 -100dvh;
+    mask-size: 100% 100%, 100% var(--zen-header-height);
   }
   to {
-    mask-position: 0 0, 0 calc(100% + var(--zen-header-height));
+    mask-size: 100% 100%, 100% calc(100% + 100dvh + var(--zen-header-height));
   }
 }
 
