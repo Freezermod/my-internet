@@ -180,15 +180,22 @@ html[dark] #masthead yt-searchbox {
 
 /* yt-Header scroll fade $ Fade the feed or video page into the transparent background beneath the header */
 @media screen {
-  ytd-app > #content:has(> #page-manager > ytd-browse[page-subtype="home"]:not([hidden]), > #page-manager > ytd-watch-flexy:not([hidden], [fullscreen]))::before {
-    content: "" !important;
-    position: fixed !important;
-    inset: 0 0 auto !important;
-    height: var(--ytd-toolbar-height, 56px) !important;
-    /* Keep the blur behind YouTube's masthead controls (z-index 2020). */
-    z-index: 2019 !important;
-    pointer-events: none !important;
-    backdrop-filter: blur(20px) !important;
+  ytd-app > #content:has(> #page-manager > ytd-browse[page-subtype="home"]:not([hidden]), > #page-manager > ytd-watch-flexy:not([hidden], [fullscreen])) {
+    &::before {
+      content: "" !important;
+      position: fixed !important;
+      inset: 0 8px auto !important;
+      height: var(--ytd-toolbar-height, 56px) !important;
+      border-radius: 999px !important;
+      /* Keep the blur behind YouTube's masthead controls (z-index 2020). */
+      z-index: 2019 !important;
+      pointer-events: none !important;
+      backdrop-filter: blur(20px) !important;
+    }
+
+    #masthead #background.ytd-masthead {
+      backdrop-filter: none !important;
+    }
   }
 }
 
