@@ -1,0 +1,14 @@
+/* Replace .scrolling-pane with an existing transparent scroll container.
+   Keep the header and wallpaper outside it. Set both heights to the overlap
+   in CSS pixels and stdDeviation to the blur radius. */
+.scrolling-pane {
+  filter: url("data:image/svg+xml,\
+    <svg xmlns='http://www.w3.org/2000/svg'>\
+      <filter id='header' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'>\
+        <feGaussianBlur in='SourceGraphic' stdDeviation='6' x='0' y='0' width='100%25' height='56' result='soft'/>\
+        <feFlood x='0' y='0' width='100%25' height='56' result='band'/>\
+        <feComposite in='SourceGraphic' in2='band' operator='out'/>\
+        <feMerge><feMergeNode/><feMergeNode in='soft'/></feMerge>\
+      </filter>\
+    </svg>#header");
+}
