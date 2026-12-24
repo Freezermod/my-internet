@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blur behind a scrolling header</title>
+<style>
+  * { box-sizing: border-box; }
+  html {
+    min-height: 100%;
+    background: repeating-linear-gradient(105deg, #293a50 0 12px, #35455a 12px 24px);
+  }
+  body {
+    margin: 0;
+    color: #fff;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  .pane {
+    position: fixed;
+    inset: 0;
+    overflow-y: auto;
+    padding: 56px 1rem 1rem;
+    scroll-padding-top: 56px;
+    filter: url(#header-blur);
+  }
+  header {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 56px;
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: bold;
+  }
+  a { color: inherit; }
+  article { max-width: 36rem; margin: 1.5rem auto; }
+  h2 { font-size: 1.25rem; }
+</style>
+<!-- Apply the filter to a transparent, viewport-sized scroll container.
+     Keep the header and wallpaper outside it. Match the two band heights
+     below to the header height. Coordinates are in CSS pixels. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <filter id="header-blur" x="0" y="0" width="100%" height="100%"
+          primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="6" x="0" y="0" width="100%" height="56" result="soft-band"/>
+    <feFlood x="0" y="0" width="100%" height="56" result="band"/>
+    <feComposite in="SourceGraphic" in2="band" operator="out"/>
+    <feMerge>
+      <feMergeNode/>
+      <feMergeNode in="soft-band"/>
+    </feMerge>
+  </filter>
+</svg>
+<main class="pane" tabindex="0" aria-label="Scrollable rows"></main>
+<header><span>Scrolling header blur</span><a href="#first-row">Back to top</a></header>
+<script>
+  // Only the sample rows need JavaScript. The blur works during native scrolling.
+  const rows = document.createDocumentFragment();
+  for (let index = 1; index <= 1000; index++) {
+    const article = document.createElement('article');
+    if (index === 1) article.id = 'first-row';
+    const title = document.createElement('h2');
+    title.textContent = 'Row ' + index;
+    const description = document.createElement('p');
+    description.textContent = 'Scroll this text behind the header. The diagonal stripes belong to the background.';
+    article.append(title, description);
+    rows.append(article);
+  }
+  document.querySelector('.pane').append(rows);
+</script>
+</html>
