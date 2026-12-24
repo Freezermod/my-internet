@@ -185,26 +185,10 @@ html[dark] #masthead yt-searchbox {
     position: fixed !important;
     inset: 0 0 auto !important;
     height: var(--ytd-toolbar-height, 56px) !important;
-    /* YouTube places the masthead controls at 2020. */
+    /* Keep the blur behind YouTube's masthead controls (z-index 2020). */
     z-index: 2019 !important;
     pointer-events: none !important;
     backdrop-filter: blur(20px) !important;
-    mask-image: linear-gradient(to bottom, black 55%, rgb(0 0 0 / 85%) 65%, rgb(0 0 0 / 15%) 90%, transparent) !important;
-    background-color: var(--zen-header-tint, rgb(255 255 255 / 72%)) !important;
-    background-image: var(--zen-header-wallpaper, none) !important;
-    background-attachment: fixed !important;
-    background-position: center !important;
-    background-size: cover !important;
-  }
-
-  html[dark] ytd-app {
-    --zen-header-tint: rgb(15 15 15 / 72%);
-  }
-
-  /* @ Match the add-on's viewport-sized wallpaper canvas when one is in use. */
-  html:has(> canvas#zeninternet-wallpaper) ytd-app {
-    --zen-header-wallpaper: -moz-element(#zeninternet-wallpaper);
-    --zen-header-tint: transparent;
   }
 }
 
