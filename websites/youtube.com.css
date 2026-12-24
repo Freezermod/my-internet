@@ -85,6 +85,37 @@ ytd-app[guide-persistent-and-visible] {
   --ytd-persistent-guide-width: var(--app-drawer-width) !important;
 
   #guide {
+    ytd-guide-entry-renderer {
+      inline-size: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    ytd-guide-collapsible-section-entry-renderer[is-collapsible] {
+      #section-items {
+        margin-inline: 0 !important;
+        padding-inline: 0 !important;
+      }
+
+      #section-items::before {
+        content: none !important;
+      }
+
+      #header {
+        margin-inline: 0 !important;
+      }
+
+      #expander-collapser-button {
+        justify-self: end !important;
+        min-inline-size: 24px !important;
+        margin-inline-end: -8px !important;
+      }
+
+      #expander-collapser-icon {
+        width: 16px !important;
+        margin-inline: auto !important;
+      }
+    }
+
     #endpoint.ytd-guide-entry-renderer .title {
       position: absolute !important;
       inline-size: 1px !important;
@@ -149,27 +180,31 @@ html[dark] #masthead yt-searchbox {
 
 /* yt-Header scroll fade $ Fade the feed or video page into the transparent background beneath the header */
 @media screen {
-  @supports (animation-timeline: view(block 0px)) {
-    #page-manager:has(> ytd-browse[page-subtype="home"]:not([hidden]), > ytd-watch-flexy:not([hidden], [fullscreen])) {
-      --zen-header-height: var(--ytd-toolbar-height, 56px);
-      /* Keep everything above the fade masked, including during a fast scroll back up. */
-      mask-image: linear-gradient(black, black), linear-gradient(to bottom, black calc(100% - 12px), rgb(0 0 0 / 85%) calc(100% - 9px), rgb(0 0 0 / 15%) calc(100% - 3px), transparent) !important;
-      mask-position: left top, left -100dvh !important;
-      mask-composite: subtract !important;
-      mask-repeat: no-repeat !important;
-      animation: yt-header-mask-depth auto linear both !important;
-      animation-timeline: view(block 0px) !important;
-    }
+  ytd-app > #content:has(> #page-manager > ytd-browse[page-subtype="home"]:not([hidden]), > #page-manager > ytd-watch-flexy:not([hidden], [fullscreen]))::before {
+    content: "" !important;
+    position: fixed !important;
+    inset: 0 0 auto !important;
+    height: var(--ytd-toolbar-height, 56px) !important;
+    /* YouTube places the masthead controls at 2020. */
+    z-index: 2019 !important;
+    pointer-events: none !important;
+    backdrop-filter: blur(20px) !important;
+    mask-image: linear-gradient(to bottom, black 55%, rgb(0 0 0 / 85%) 65%, rgb(0 0 0 / 15%) 90%, transparent) !important;
+    background-color: var(--zen-header-tint, rgb(255 255 255 / 72%)) !important;
+    background-image: var(--zen-header-wallpaper, none) !important;
+    background-attachment: fixed !important;
+    background-position: center !important;
+    background-size: cover !important;
   }
-}
 
-/* @ The view timeline starts when the page top reaches the viewport bottom and ends when the page bottom reaches the viewport top. */
-@keyframes yt-header-mask-depth {
-  from {
-    mask-size: 100% 100%, 100% var(--zen-header-height);
+  html[dark] ytd-app {
+    --zen-header-tint: rgb(15 15 15 / 72%);
   }
-  to {
-    mask-size: 100% 100%, 100% calc(100% + 100dvh + var(--zen-header-height));
+
+  /* @ Match the add-on's viewport-sized wallpaper canvas when one is in use. */
+  html:has(> canvas#zeninternet-wallpaper) ytd-app {
+    --zen-header-wallpaper: -moz-element(#zeninternet-wallpaper);
+    --zen-header-tint: transparent;
   }
 }
 
